@@ -135,6 +135,11 @@ details.wa summary::-webkit-details-marker{display:none}
 .trust{margin:0 0 18px;padding:12px 14px;border-radius:14px;background:rgba(205,185,143,.07);box-shadow:inset 0 0 0 1px rgba(205,185,143,.25);font-size:14px;line-height:1.4;color:var(--ink)}
 body.editing .toast{bottom:calc(96px + env(safe-area-inset-bottom))}
 .saved{font-size:13px;color:var(--mute);align-self:center}
+.inst{margin:0 0 16px;padding:14px 16px;border-radius:14px;background:rgba(205,185,143,.08);box-shadow:inset 0 0 0 1px rgba(205,185,143,.35);font-size:14px;line-height:1.45;color:var(--ink)}
+.inst b{display:block;font-family:"Playfair Display",Georgia,serif;font-weight:500;font-size:17px;margin-bottom:4px;color:#ece6d6}
+.inst p{margin:6px 0 0;color:#cfc9bd}
+.inst span{color:var(--acc);font-weight:700}
+.inst .link{margin-top:6px;min-height:40px}
 .hint{display:none;margin:0 0 16px;padding:12px 14px;border-radius:14px;background:rgba(205,185,143,.08);box-shadow:inset 0 0 0 1px rgba(205,185,143,.3);color:var(--ink);font-size:14.5px;align-items:center;justify-content:space-between;gap:12px}
 .hint.on{display:flex}
 .hint .btn{min-height:42px;padding:0 16px;font-size:15px;flex:none}
@@ -163,6 +168,13 @@ body.editing .toast{bottom:calc(96px + env(safe-area-inset-bottom))}
 <div class="wrap">
   <header><b>Mi tarjeta</b><button class="link" id="bEdit" type="button">Corregir datos</button></header>
 
+  <div class="inst" id="inst" hidden>
+    <b>Para que sus datos no se pierdan</b>
+    <p>Agregue esta página a la pantalla de inicio y llene sus datos desde el ícono. Si los llena aquí y borra el historial del navegador, se borran.</p>
+    <p><span>iPhone:</span> en Safari toque Compartir y luego Agregar a inicio.</p>
+    <p><span>Android:</span> en Chrome toque el menú ⋮ y luego Agregar a la pantalla principal.</p>
+    <button class="link" id="bInstOk" type="button">Entendido</button>
+  </div>
   <div class="hint" id="hint"><span>Esta tarjeta es un ejemplo. Llene sus datos y genere la suya.</span><button class="btn main" id="bStart" type="button">Generar la mía</button></div>
   <div class="stage">
     <article class="card intro" id="card">
@@ -179,6 +191,8 @@ body.editing .toast{bottom:calc(96px + env(safe-area-inset-bottom))}
     <p>Queda en Fotos, con su código QR, para mostrarla o enviarla.</p>
     <button class="btn wide" id="bPrint" type="button">Descargar el QR para mi despacho</button>
     <p>Hoja tamaño carta para imprimir y colocar en su oficina.</p>
+    <button class="btn wide" id="bBackup" type="button">Copiar mi enlace de respaldo</button>
+    <p>Guárdelo en Notas o envíeselo a usted mismo. Con él recupera sus datos si se borran. Quien tenga ese enlace puede ver sus datos. No incluye la foto.</p>
   </section>
 
   <section class="code">
@@ -223,6 +237,7 @@ body.editing .toast{bottom:calc(96px + env(safe-area-inset-bottom))}
     </form>
     <details class="wa"><summary>Ver cómo llega por WhatsApp</summary><div class="bubble" id="bubble"></div></details>
     <div class="sfoot"><span class="saved">Lo que escribe se guarda solo en este teléfono.</span><button class="link danger" id="bClear" type="button">Borrar mis datos</button></div>
+    <div class="sfoot"><span class="saved">¿Tiene un enlace de respaldo?</span><button class="link" id="bRestore" type="button">Recuperar mis datos</button></div>
   </div></div>
   <div class="createbar"><button class="btn main" id="bCreate" type="button">Generar mi tarjeta</button></div>
 </div>
@@ -2668,6 +2683,25 @@ var qrcode = function() {
     toast.t = setTimeout(() => t.classList.remove('show'), 1800);
   }
 
+  // Respaldo sin servidor: los datos van en la parte # del enlace, que el navegador nunca envía
+  const b64e = str => { const u = new TextEncoder().encode(str); let b = ''; u.forEach(c => b += String.fromCharCode(c)); return btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+  const b64d = str => { const b = atob(str.replace(/-/g, '+').replace(/_/g, '/')); return new TextDecoder().decode(Uint8Array.from(b, c => c.charCodeAt(0))); };
+  function backupLink() {
+    const o = {}; FIELDS.forEach(k => { if (k !== 'foto' && (d[k] || '').trim()) o[k] = d[k]; });
+    return location.origin + location.pathname + '#r=' + b64e(JSON.stringify(o));
+  }
+  function readBackup(text) {
+    const m = String(text || '').match(/#r=([A-Za-z0-9_-]+)/);
+    if (!m) return null;
+    try { const o = JSON.parse(b64d(m[1])); if (o && typeof o === 'object' && (o.nom || o.tel)) { const r = { ...EMPTY, foto: d.foto || '' }; FIELDS.forEach(k => { if (k !== 'foto' && typeof o[k] === 'string') r[k] = o[k]; }); return r; } } catch (e) {}
+    return null;
+  }
+  function applyBackup(r) {
+    if (!r) { toast('Ese enlace no es un respaldo válido'); return false; }
+    if (!isSample() && !isEmpty() && fullName() !== ((r.trat ? r.trat + ' ' : '') + [r.nom, r.ape].filter(Boolean).join(' ')).trim()
+        && !confirm('Se cambiarán los datos de esta tarjeta por los del enlace. ¿Continuar?')) return false;
+    d = r; save(); fillForm(); render(); toast('Sus datos se recuperaron'); return true;
+  }
   async function copy(text) {
     try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
     try {
@@ -2942,6 +2976,21 @@ var qrcode = function() {
   }
 
   homeIcon();
+  const standalone = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  if (!framed && !standalone && !sessionStorage.getItem('instOk')) $('inst').hidden = false;
+  $('bInstOk').addEventListener('click', () => { $('inst').hidden = true; try { sessionStorage.setItem('instOk', '1'); } catch (e) {} });
+  $('bBackup').addEventListener('click', async () => toast(await copy(backupLink()) ? 'Enlace de respaldo copiado' : 'No se pudo copiar'));
+  $('bRestore').addEventListener('click', async () => {
+    let t = '';
+    try { t = await navigator.clipboard.readText(); } catch (e) {}
+    if (!/#r=/.test(t)) t = prompt('Pegue aquí su enlace de respaldo') || '';
+    if (t) applyBackup(readBackup(t));
+  });
+  if (/^#r=/.test(location.hash)) {
+    const r = readBackup(location.hash);
+    history.replaceState(null, '', location.pathname + location.search);
+    if (r) setTimeout(() => applyBackup(r), 300); else setTimeout(() => toast('Ese enlace no es un respaldo válido'), 300);
+  }
   render();
 }
 </script>

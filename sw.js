@@ -1,6 +1,6 @@
 // Guarda la tarjeta en el teléfono para que abra sin internet.
 // No envía datos a ningún lado: solo guarda los archivos de la página.
-const CACHE = 'tarjeta-v2';
+const CACHE = 'tarjeta-v3';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
