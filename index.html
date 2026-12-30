@@ -67,7 +67,8 @@ box-shadow:0 0 0 1px rgba(205,185,143,.35),inset 0 1px 0 rgba(255,255,255,.12),i
 .qr{display:block;width:100%;max-width:250px;margin:0 auto;padding:14px;background:#fff;border:0;border-radius:18px;cursor:zoom-in;box-shadow:0 0 0 1px var(--qrRing),0 0 0 6px rgba(255,255,255,.03),0 24px 50px -24px rgba(0,0,0,.9)}
 .qr svg{display:block;width:100%;height:auto}
 .code .link{margin-top:10px;font-size:14px}
-.acts{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:26px}.acts .wide{grid-column:1/-1}
+[hidden]{display:none!important}
+.acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:26px}.acts .wide{grid-column:1/-1}
 .btn{display:flex;align-items:center;justify-content:center;min-height:52px;padding:0 20px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);font-weight:500;font-size:16px;cursor:pointer;text-decoration:none;white-space:nowrap}
 .btn.main{border:0;color:var(--accInk);font-weight:700;letter-spacing:.01em;background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 55%),var(--acc);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 10px 24px -12px var(--acc)}
 .btn:active{transform:scale(.985)}
@@ -78,29 +79,65 @@ box-shadow:0 0 0 1px rgba(205,185,143,.35),inset 0 1px 0 rgba(255,255,255,.12),i
 .sample{color:var(--acc)}
 
 /* Editor */
-.sheet{position:fixed;inset:0;z-index:20;display:none;background:rgba(0,0,0,.6)}
+.sheet{position:fixed;inset:0;z-index:20;display:none;background:var(--bg)}
 .sheet.open{display:block}
-.sheet .in{position:absolute;inset:auto 0 0 0;max-height:94vh;overflow:auto;max-width:520px;margin:0 auto;background:var(--sheet);border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:8px 20px calc(28px + env(safe-area-inset-bottom));animation:up .3s ease}
-@keyframes up{from{transform:translateY(30px);opacity:0}}
-@media(min-width:700px){.sheet .in{inset:4vh 0 auto 0;border:1px solid var(--line);border-radius:22px}}
-.shead{position:sticky;top:-8px;z-index:2;background:var(--sheet);display:flex;justify-content:space-between;align-items:center;padding:10px 0}
-.shead h2{margin:0;font-family:"Playfair Display",Georgia,serif;font-size:21px;font-weight:500}
-form{display:grid;gap:14px;margin-top:6px}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
-input,select{width:100%;min-height:48px;border-radius:11px;border:1px solid rgba(255,255,255,.1);background:var(--field);padding:10px 12px;font-size:16px;color:var(--ink)}
-select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--acc) 50%),linear-gradient(135deg,var(--acc) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:32px}
-.telrow{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px}
-.ph{display:flex;align-items:center;gap:16px}
-.ph .pp{flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;overflow:hidden;border:1px solid var(--acc);color:var(--acc);font-weight:500}
+.sheet .in{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;background:radial-gradient(80% 30% at 50% 0%,var(--glow),transparent 70%),var(--bg);padding:0 20px calc(110px + env(safe-area-inset-bottom));animation:up .35s cubic-bezier(.2,.8,.2,1)}
+.sheet .wrapin{max-width:480px;margin:0 auto}
+@keyframes up{from{transform:translateY(24px);opacity:0}}
+.shead{position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 0 10px;background:linear-gradient(var(--bg) 75%,transparent)}
+.shead h2{margin:0;font-family:"Playfair Display",Georgia,serif;font-size:22px;font-weight:500}
+.preview{position:sticky;top:calc(58px + env(safe-area-inset-top));z-index:2;margin:4px 0 22px;padding:16px 18px;border-radius:16px;color:#d8d2c4;
+background:repeating-linear-gradient(90deg,rgba(255,255,255,.022) 0 1px,transparent 1px 2px,rgba(0,0,0,.05) 2px 3px),linear-gradient(160deg,#323337 0%,#1b1b1e 42%,#26272b 70%,#151517 100%);
+box-shadow:0 0 0 1px rgba(205,185,143,.35),inset 0 1px 0 rgba(255,255,255,.12),0 18px 36px -18px rgba(0,0,0,.95);display:flex;gap:14px;align-items:center}
+.preview .photo{width:44px;height:44px;font-size:15px}
+.preview b{display:block;font-family:"Playfair Display",Georgia,serif;font-weight:500;font-size:18px;line-height:1.15;color:#ece6d6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.preview span{display:block;font-size:13px;color:#cdb98f;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.preview small{display:block;font-size:12.5px;color:#a9a399;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+form{display:grid;gap:22px}
+.group h3{margin:0 0 8px 4px;font-size:13px;font-weight:700;color:var(--acc);letter-spacing:.02em}
+.box{border-radius:16px;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);overflow:hidden}
+.row{display:grid;gap:2px;padding:10px 16px 8px;border-top:1px solid rgba(255,255,255,.06)}
+.row:first-child{border-top:0}
+.row>span{font-size:12.5px;color:var(--mute)}
+.row input,.row select{width:100%;min-height:36px;border:0;background:transparent;padding:2px 0;font-size:17px;color:var(--ink);border-radius:0;-webkit-appearance:none;appearance:none}
+.row input::placeholder{color:#5f5c57}
+.row select{background-image:linear-gradient(45deg,transparent 50%,var(--acc) 50%),linear-gradient(135deg,var(--acc) 50%,transparent 50%);background-position:calc(100% - 10px) 55%,calc(100% - 4px) 55%;background-size:6px 6px;background-repeat:no-repeat;padding-right:24px}
+.row:focus-within{background:rgba(205,185,143,.06)}
+.row:focus-within>span{color:var(--acc)}
+.row input:focus,.row select:focus{outline:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.two .row+.row{border-left:1px solid rgba(255,255,255,.06)}
+.two .row{border-top:0}
+.box>.two{border-top:1px solid rgba(255,255,255,.06)}
+.box>.two:first-child{border-top:0}
+.telrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px;align-items:center}
+.telrow b{font-weight:400;color:var(--mute);font-size:17px}
+.telrow input#cod{width:3.2em}
+.ph{display:flex;align-items:center;gap:14px;padding:14px 16px}
+.ph .pp{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;overflow:hidden;box-shadow:inset 0 0 0 1px var(--acc);color:var(--acc);font-family:"Playfair Display",Georgia,serif;font-size:17px}
 .ph .pp img{width:100%;height:100%;object-fit:cover}
-.ph label{display:inline-flex;color:var(--acc);font-weight:500;min-height:44px;align-items:center;cursor:pointer}
+.ph label{display:inline-flex;color:var(--acc);font-weight:700;min-height:44px;align-items:center;cursor:pointer}
+.ph .link{font-size:15px;color:var(--mute)}
 input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
-h3{margin:22px 0 0;font-size:14px;font-weight:500;color:var(--ink)}
-.bubble{margin-top:10px;background:#e7f7dc;color:#111b21;border-radius:10px 10px 10px 2px;padding:10px 12px;font-size:14.5px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
-.bubble b{font-weight:500}
-.sfoot{display:flex;justify-content:space-between;gap:12px;margin-top:22px}
+details.wa{margin-top:22px}
+details.wa summary{cursor:pointer;color:var(--acc);font-weight:700;font-size:15px;min-height:44px;display:flex;align-items:center;list-style:none}
+details.wa summary::-webkit-details-marker{display:none}
+.bubble{margin-top:6px;background:#e7f7dc;color:#111b21;border-radius:12px 12px 12px 3px;padding:12px 14px;font-size:14.5px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.bubble b{font-weight:700}
+.sfoot{display:flex;justify-content:space-between;gap:12px;margin-top:18px}
 .danger{color:#e7a0a0}
+.createbar{position:fixed;left:0;right:0;bottom:0;z-index:4;padding:14px 20px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%)}
+.createbar .btn{max-width:480px;margin:0 auto;width:100%}
+.take{margin:26px 0 6px;display:grid;gap:8px}
+.take h2{margin:0 0 6px;font-family:"Playfair Display",Georgia,serif;font-weight:500;font-size:21px;text-align:center}
+.take p{margin:0 0 10px;text-align:center;font-size:13.5px;color:var(--mute)}
+.take .btn{width:100%}
+.trust{margin:0 0 18px;padding:12px 14px;border-radius:14px;background:rgba(205,185,143,.07);box-shadow:inset 0 0 0 1px rgba(205,185,143,.25);font-size:14px;line-height:1.4;color:var(--ink)}
+body.editing .toast{bottom:calc(96px + env(safe-area-inset-bottom))}
+.saved{font-size:13px;color:var(--mute);align-self:center}
+.hint{display:none;margin:0 0 16px;padding:12px 14px;border-radius:14px;background:rgba(205,185,143,.08);box-shadow:inset 0 0 0 1px rgba(205,185,143,.3);color:var(--ink);font-size:14.5px;align-items:center;justify-content:space-between;gap:12px}
+.hint.on{display:flex}
+.hint .btn{min-height:42px;padding:0 16px;font-size:15px;flex:none}
 
 /* QR grande */
 .big{position:fixed;inset:0;z-index:30;display:none;background:#fff;color:#16171a;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center}
@@ -124,8 +161,9 @@ h3{margin:22px 0 0;font-size:14px;font-weight:500;color:var(--ink)}
 </head>
 <body data-skin="grafito">
 <div class="wrap">
-  <header><b>Mi tarjeta</b><button class="link" id="bEdit" type="button">Editar</button></header>
+  <header><b>Mi tarjeta</b><button class="link" id="bEdit" type="button">Corregir datos</button></header>
 
+  <div class="hint" id="hint"><span>Esta tarjeta es un ejemplo. Llene sus datos y genere la suya.</span><button class="btn main" id="bStart" type="button">Generar la mía</button></div>
   <div class="stage">
     <article class="card intro" id="card">
       <div class="glare"></div>
@@ -135,16 +173,22 @@ h3{margin:22px 0 0;font-size:14px;font-weight:500;color:var(--ink)}
     </article>
   </div>
 
+  <section class="take" id="take">
+    <h2>Llévese su tarjeta</h2>
+    <button class="btn main wide" id="bImg" type="button">Guardar mi tarjeta en el celular</button>
+    <p>Queda en Fotos, con su código QR, para mostrarla o enviarla.</p>
+    <button class="btn wide" id="bPrint" type="button">Descargar el QR para mi despacho</button>
+    <p>Hoja tamaño carta para imprimir y colocar en su oficina.</p>
+  </section>
+
   <section class="code">
     <h2 id="qTitle">Guardar mi contacto</h2>
     <p id="qSub">El cliente lo escanea con la cámara del teléfono.</p>
     <button class="qr" id="qr" type="button" aria-label="Mostrar el código en grande"></button>
     <button class="link" id="bMode" type="button">Mostrar el código de WhatsApp</button>
     <div class="acts">
-      <a class="btn main" id="aSend" href="#" target="_blank" rel="noopener">Enviar mi tarjeta</a>
-      <button class="btn" id="bCopy" type="button">Copiar</button>
-      <button class="btn wide" id="bImg" type="button">Compartir imagen de la tarjeta</button>
-      <button class="btn wide" id="bPrint" type="button">Imprimir mi QR para la oficina</button>
+      <a class="btn" id="aSend" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+      <button class="btn" id="bCopy" type="button">Copiar datos</button>
     </div>
   </section>
 
@@ -152,33 +196,35 @@ h3{margin:22px 0 0;font-size:14px;font-weight:500;color:var(--ink)}
 </div>
 
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sTitle">
-  <div class="in">
-    <div class="shead"><h2 id="sTitle">Editar mi tarjeta</h2><button class="link" id="bDone" type="button">Listo</button></div>
+  <div class="in"><div class="wrapin">
+    <div class="shead"><h2 id="sTitle">Mi tarjeta</h2><button class="link" id="bDone" type="button">Cerrar</button></div>
+    <div class="preview" aria-hidden="true"><div class="photo" id="vPhoto"></div><div style="min-width:0"><b id="vName"></b><span id="vRole"></span><small id="vTel"></small></div></div>
+    <p class="trust">Sus datos no salen de su teléfono. No se envían ni se guardan en ningún servidor.</p>
     <form id="f" autocomplete="on">
-      <div class="ph"><div class="pp" id="pPhoto" aria-hidden="true"></div><label for="foto">Poner foto</label><button class="link" id="bNoFoto" type="button">Quitar</button><input type="file" id="foto" accept="image/*"></div>
-      <div class="two">
-        <label>Tratamiento<select id="trat" name="trat"><option>Lic.</option><option>Licda.</option><option>Dr.</option><option>Dra.</option><option value="">Ninguno</option></select></label>
-        <label>Título<select id="tit" name="tit"><option>Abogado</option><option>Abogada</option><option>Notario</option><option>Notaria</option><option>Abogado y Notario</option><option>Abogada y Notaria</option></select></label>
-      </div>
-      <div class="two">
-        <label>Nombres<input id="nom" name="given-name" autocomplete="given-name"></label>
-        <label>Apellidos<input id="ape" name="family-name" autocomplete="family-name"></label>
-      </div>
-      <label>Especialidad<input id="esp" name="esp" placeholder="Derecho corporativo y contratos"></label>
-      <label>Despacho (opcional)<input id="desp" name="organization" autocomplete="organization"></label>
-      <label>Teléfono y WhatsApp<span class="telrow"><input id="cod" name="cod" inputmode="numeric" aria-label="Código de país"><input id="tel" name="tel" type="tel" inputmode="tel" autocomplete="tel-national"></span></label>
-      <label>Correo<input id="mail" name="email" type="email" inputmode="email" autocomplete="email"></label>
-      <label>Dirección del despacho<input id="dir" name="street-address" autocomplete="street-address"></label>
-      <div class="two">
-        <label>Ciudad<input id="city" name="city" autocomplete="address-level2"></label>
-        <label>Horario<input id="hor" name="hor" placeholder="Lunes a viernes, 8 a 5"></label>
-      </div>
-      <label>Sitio web o red social (opcional)<input id="web" name="url" type="url" inputmode="url" placeholder="https://"></label>
+      <div class="group"><h3>Su nombre</h3><div class="box">
+        <div class="ph"><div class="pp" id="pPhoto" aria-hidden="true"></div><label for="foto">Poner foto (opcional)</label><button class="link" id="bNoFoto" type="button">Quitar</button><input type="file" id="foto" accept="image/*"></div>
+        <label class="row"><span>Tratamiento</span><select id="trat" name="trat"><option>Lic.</option><option>Licda.</option><option>Dr.</option><option>Dra.</option><option value="">Ninguno</option></select></label>
+        <label class="row"><span>Nombres</span><input id="nom" name="given-name" autocomplete="given-name" placeholder="Daniel Ernesto"></label>
+        <label class="row"><span>Apellidos</span><input id="ape" name="family-name" autocomplete="family-name" placeholder="Valcárcel Ibarra"></label>
+        <label class="row"><span>Título</span><select id="tit" name="tit"><option>Abogado</option><option>Abogada</option><option>Notario</option><option>Notaria</option><option>Abogado y Notario</option><option>Abogada y Notaria</option></select></label>
+        <label class="row"><span>Especialidad (opcional)</span><input id="esp" name="esp" placeholder="Derecho de familia y sucesiones"></label>
+      </div></div>
+      <div class="group"><h3>Contacto</h3><div class="box">
+        <label class="row"><span>Teléfono y WhatsApp</span><span class="telrow"><b>+</b><span class="telrow"><input id="cod" name="cod" inputmode="numeric" aria-label="Código de país" placeholder="503"><input id="tel" name="tel" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="7000 0000"></span></span></label>
+        <label class="row"><span>Correo (opcional)</span><input id="mail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="nombre@correo.com"></label>
+        <label class="row"><span>Sitio web o red social (opcional)</span><input id="web" name="url" type="url" inputmode="url" placeholder="https://"></label>
+      </div></div>
+      <div class="group"><h3>Despacho</h3><div class="box">
+        <label class="row"><span>Nombre del despacho (opcional)</span><input id="desp" name="organization" autocomplete="organization" placeholder="Valcárcel Ibarra Abogados"></label>
+        <label class="row"><span>Dirección (opcional)</span><input id="dir" name="street-address" autocomplete="street-address" placeholder="Colonia, calle y número"></label>
+        <label class="row"><span>Ciudad (opcional)</span><input id="city" name="city" autocomplete="address-level2" placeholder="San Salvador"></label>
+        <label class="row"><span>Horario (opcional)</span><input id="hor" name="hor" placeholder="Lunes a viernes, 8:00 a. m. a 5:00 p. m."></label>
+      </div></div>
     </form>
-    <h3>Así llega por WhatsApp</h3>
-    <div class="bubble" id="bubble"></div>
-    <div class="sfoot"><button class="link danger" id="bClear" type="button">Borrar mis datos</button><button class="link" id="bSample" type="button">Ver el ejemplo</button></div>
-  </div>
+    <details class="wa"><summary>Ver cómo llega por WhatsApp</summary><div class="bubble" id="bubble"></div></details>
+    <div class="sfoot"><span class="saved">Lo que escribe se guarda solo en este teléfono.</span><button class="link danger" id="bClear" type="button">Borrar mis datos</button></div>
+  </div></div>
+  <div class="createbar"><button class="btn main" id="bCreate" type="button">Generar mi tarjeta</button></div>
 </div>
 
 <div class="big" id="big" role="dialog" aria-modal="true" aria-label="Código en grande">
@@ -2588,6 +2634,12 @@ var qrcode = function() {
 
   function render() {
     $('cPhoto').innerHTML = monoHtml();
+    $('vPhoto').innerHTML = monoHtml();
+    $('vName').textContent = (d.nom.trim() || d.ape.trim()) ? fullName() : 'Su nombre';
+    $('vRole').textContent = [d.tit, d.esp.trim()].filter(Boolean).join(' · ');
+    $('vTel').textContent = [prettyTel(), d.mail.trim()].filter(Boolean).join('   ');
+    $('hint').classList.toggle('on', isSample());
+    $('take').hidden = isSample();
     $('pPhoto').innerHTML = monoHtml();
     $('cName').textContent = fullName() || 'Su nombre';
     $('cRole').textContent = d.tit;
@@ -2812,9 +2864,34 @@ var qrcode = function() {
   }
 
   // Eventos
-  $('bEdit').addEventListener('click', () => { fillForm(); $('sheet').classList.add('open'); $('nom').focus({ preventScroll: true }); });
-  $('bDone').addEventListener('click', () => $('sheet').classList.remove('open'));
-  $('sheet').addEventListener('click', e => { if (e.target === $('sheet')) $('sheet').classList.remove('open'); });
+  const isEmpty = () => FIELDS.every(k => !(d[k] || '').trim() || k === 'cod' || k === 'trat' || k === 'tit') && !d.foto;
+  function openEditor() {
+    // Con el ejemplo en pantalla, el formulario empieza en blanco para que cada uno ponga lo suyo
+    if (isSample()) { d = { ...EMPTY }; render(); }
+    fillForm();
+    $('sheet').classList.add('open');
+    document.body.style.overflow = 'hidden'; document.body.classList.add('editing');
+    $('sheet').querySelector('.in').scrollTop = 0;
+  }
+  function closeEditor(created) {
+    if (isEmpty()) { d = { ...SAMPLE }; }
+    save(); render();
+    $('sheet').classList.remove('open');
+    document.body.style.overflow = ''; document.body.classList.remove('editing');
+    if (created) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const c = $('card'); c.classList.remove('intro'); void c.offsetWidth; c.classList.add('intro');
+      toast(isSample() ? 'Ponga su nombre para generar su tarjeta' : 'Su tarjeta está lista');
+    }
+  }
+  $('bEdit').addEventListener('click', openEditor);
+  $('bStart').addEventListener('click', openEditor);
+  $('bDone').addEventListener('click', () => closeEditor(false));
+  $('bCreate').addEventListener('click', () => {
+    const miss = !d.nom.trim() ? 'nom' : !d.tel.trim() ? 'tel' : '';
+    if (miss) { toast(miss === 'nom' ? 'Escriba su nombre para generar la tarjeta' : 'Escriba su teléfono para generar la tarjeta'); $(miss).focus(); return; }
+    closeEditor(true);
+  });
   $('f').addEventListener('submit', e => e.preventDefault());
   $('f').addEventListener('input', e => { if (FIELDS.includes(e.target.id)) { d[e.target.id] = e.target.value; save(); render(); } });
   $('foto').addEventListener('change', e => setPhoto(e.target.files[0]));
@@ -2825,7 +2902,6 @@ var qrcode = function() {
     delete b.dataset.sure; b.textContent = 'Borrar mis datos';
     d = { ...EMPTY }; save(); fillForm(); render(); toast('Datos borrados');
   });
-  $('bSample').addEventListener('click', () => { d = { ...SAMPLE }; save(); fillForm(); render(); });
   $('bMode').addEventListener('click', () => { mode = mode === 'save' ? 'wa' : 'save'; render(); });
   $('qr').addEventListener('click', openBig);
   $('bClose').addEventListener('click', () => $('big').classList.remove('open'));
@@ -2834,7 +2910,7 @@ var qrcode = function() {
   $('bPicClose').addEventListener('click', () => $('pic').classList.remove('open'));
   $('big').addEventListener('click', e => { if (e.target === $('big')) $('big').classList.remove('open'); });
   $('bCopy').addEventListener('click', async () => toast(await copy(cardText()) ? 'Datos copiados' : 'No se pudo copiar'));
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('pic').classList.remove('open'); $('big').classList.remove('open'); $('sheet').classList.remove('open'); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('pic').classList.remove('open'); $('big').classList.remove('open'); if ($('sheet').classList.contains('open')) closeEditor(false); } });
 
   // La tarjeta se inclina y la luz la sigue al moverla con el dedo o el ratón
   {
